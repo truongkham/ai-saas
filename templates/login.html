@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Login - AI SaaS{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>🤖 Welcome Back</h1>
+            <p>Login to access your AI tools</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label>📧 Email</label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    placeholder="your@email.com"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>🔒 Password</label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    placeholder="Your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                Login →
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? 
+                <a href="{{ url_for('register') }}">Register here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

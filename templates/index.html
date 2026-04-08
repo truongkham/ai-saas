@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}AI SaaS - Powerful AI Tools{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>🤖 AI-Powered Writing Tools</h1>
+        <p>Generate text, summarize content, analyze sentiment and check grammar - all powered by state-of-the-art AI</p>
+        <div class="hero-btns">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                🚀 Get Started Free
+            </a>
+            <a href="{{ url_for('pricing') }}" class="btn btn-outline btn-lg">
+                💰 View Pricing
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="features">
+    <h2>✨ What You Can Do</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">✍️</div>
+            <h3>Text Generation</h3>
+            <p>Generate creative content, blog posts, and more from a simple prompt</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Summarization</h3>
+            <p>Summarize long articles and documents into concise summaries</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">😊</div>
+            <h3>Sentiment Analysis</h3>
+            <p>Analyze the emotional tone of any text instantly</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <h3>Grammar Check</h3>
+            <p>Check and improve your writing with AI-powered grammar suggestions</p>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Preview -->
+<div class="pricing-preview">
+    <h2>💰 Simple Pricing</h2>
+    <div class="plans-grid">
+        <div class="plan-card">
+            <h3>Free</h3>
+            <div class="plan-price">\$0<span>/month</span></div>
+            <ul>
+                <li>✅ 5 requests/day</li>
+                <li>✅ All AI features</li>
+                <li>❌ Request history</li>
+                <li>❌ API access</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="btn btn-outline">
+                Get Started
+            </a>
+        </div>
+        <div class="plan-card featured">
+            <div class="popular-badge">Most Popular</div>
+            <h3>Pro</h3>
+            <div class="plan-price">\$9<span>/month</span></div>
+            <ul>
+                <li>✅ Unlimited requests</li>
+                <li>✅ All AI features</li>
+                <li>✅ Request history</li>
+                <li>✅ Priority support</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">
+                Start Pro
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

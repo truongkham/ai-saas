@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI SaaS{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+    <!-- Header -->
+    <div class="dash-header">
+        <div>
+            <h1>👋 Welcome, {{ current_user.username }}!</h1>
+            <p>Your AI writing assistant is ready</p>
+        </div>
+        <div class="usage-badge">
+            <span class="plan-badge {{ current_user.plan }}">
+                {{ current_user.plan.upper() }} PLAN
+            </span>
+            <span class="usage-text">
+                {{ remaining }} requests remaining today
+            </span>
+            {% if not current_user.is_pro() %}
+            <a href="{{ url_for('pricing') }}" class="btn btn-primary btn-sm">
+                ⬆️ Upgrade to Pro
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Usage Bar -->
+    <div class="usage-bar-container">
+        <div class="usage-bar">
+            <div class="usage-fill" 
+                 style="width: {{ ((limit - remaining) / limit * 100) | int }}%">
+            </div>
+        </div>
+        <small>{{ limit - remaining }}/{{ limit }} requests used today</small>
+    </div>
+
+    <!-- AI Tools -->
+    <div class="tools-grid">
+
+        <!-- Text Generation -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <span class="tool-icon">✍️</span>
+                <h3>Text Generation</h3>
+            </div>
+            <textarea id="generateInput" 
+                      placeholder="Enter a prompt... e.g. Write a blog post about AI"
+                      rows="4"></textarea>
+            <button class="btn btn-primary" onclick="generateText()">
+                ✨ Generate
+            </button>
+            <div id="generateResult" class="result-box hidden"></div>
+        </div>
+
+        <!-- Summarization -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <span class="tool-icon">📝</span>
+                <h3>Summarization</h3>
+            </div>
+            <textarea id="summarizeInput"
+                      placeholder="Paste long text to summarize..."
+                      rows="4"></textarea>
+            <button class="btn btn-primary" onclick="summarizeText()">
+                📝 Summarize
+            </button>
+            <div id="summarizeResult" class="result-box hidden"></div>
+        </div>
+
+        <!-- Sentiment Analysis -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <span class="tool-icon">😊</span>
+                <h3>Sentiment Analysis</h3>
+            </div>
+            <textarea id="sentimentInput"
+                      placeholder="Enter text to analyze sentiment..."
+                      rows="4"></textarea>
+            <button class="btn btn-primary" onclick="analyzeSentiment()">
+                🔍 Analyze
+            </button>
+            <div id="sentimentResult" class="result-box hidden"></div>
+        </div>
+
+        <!-- Grammar Check -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <span class="tool-icon">✅</span>
+                <h3>Grammar Check</h3>
+            </div>
+            <textarea id="grammarInput"
+                      placeholder="Enter text to check grammar..."
+                      rows="4"></textarea>
+            <button class="btn btn-primary" onclick="checkGrammar()">
+                ✅ Check Grammar
+            </button>
+            <div id="grammarResult" class="result-box hidden"></div>
+        </div>
+    </div>
+
+    <!-- Recent History -->
+    {% if history %}
+    <div class="history-section">
+        <h2>🕒 Recent Activity</h2>
+        <div class="history-list">
+            {% for item in history %}
+            <div class="history-item">
+                <div class="history-feature">{{ item.feature }}</div>
+                <div class="history-input">{{ item.input_text[:100] }}...</div>
+                <div class="history-time">
+                    {{ item.created_at.strftime('%b %d, %H:%M') }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Upgrade Modal -->
+<div id="upgradeModal" class="modal hidden">
+    <div class="modal-content">
+        <h2>🚀 Upgrade to Pro</h2>
+        <p>You've reached your daily limit!</p>
+        <p>Upgrade to Pro for unlimited requests.</p>
+        <div class="modal-btns">
+            <a href="{{ url_for('pricing') }}" class="btn btn-primary">
+                💰 Upgrade Now - \$9/mo
+            </a>
+            <button onclick="closeModal()" class="btn btn-outline">
+                Maybe Later
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function callAPI(endpoint, data, resultId) {
+        const resultBox = document.getElementById(resultId);
+        resultBox.textContent = '⏳ Processing...';
+        resultBox.classList.remove('hidden');
+        resultBox.className = 'result-box loading';
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.status === 429 || result.upgrade) {
+                showUpgradeModal();
+                resultBox.classList.add('hidden');
+                return;
+            }
+
+            if (!response.ok) {
+                resultBox.textContent = '❌ ' + result.error;
+                resultBox.className = 'result-box error';
+                return;
+            }
+
+            return result;
+
+        } catch (err) {
+            resultBox.textContent = '❌ Error: ' + err.message;
+            resultBox.className = 'result-box error';
+        }
+    }
+
+    async function generateText() {
+        const prompt = document.getElementById('generateInput').value.trim();
+        if (!prompt) return alert('Please enter a prompt!');
+
+        const result = await callAPI('/api/generate', 
+            { prompt }, 'generateResult');
+        
+        if (result) {
+            const box = document.getElementById('generateResult');
+            box.textContent = result.result;
+            box.className = 'result-box success';
+        }
+    }
+
+    async function summarizeText() {
+        const text = document.getElementById('summarizeInput').value.trim();
+        if (!text) return alert('Please enter text to summarize!');
+
+        const result = await callAPI('/api/summarize',
+            { text }, 'summarizeResult');
+
+        if (result) {
+            const box = document.getElementById('summarizeResult');
+            box.textContent = result.result;
+            box.className = 'result-box success';
+        }
+    }
+
+    async function analyzeSentiment() {
+        const text = document.getElementById('sentimentInput').value.trim();
+        if (!text) return alert('Please enter text to analyze!');
+
+        const result = await callAPI('/api/sentiment',
+            { text }, 'sentimentResult');
+
+        if (result) {
+            const box = document.getElementById('sentimentResult');
+            const r = result.result;
+            box.innerHTML = `
+                <div class="sentiment-result">
+                    <span class="sentiment-emoji">${r.emoji}</span>
+                    <span class="sentiment-label ${r.color}">${r.label}</span>
+                    <span class="sentiment-score">${r.score}% confident</span>
+                </div>
+            `;
+            box.className = 'result-box success';
+        }
+    }
+
+    async function checkGrammar() {
+        const text = document.getElementById('grammarInput').value.trim();
+        if (!text) return alert('Please enter text to check!');
+
+        const result = await callAPI('/api/grammar',
+            { text }, 'grammarResult');
+
+        if (result) {
+            const box = document.getElementById('grammarResult');
+            const r = result.result;
+            let html = `<div class="grammar-score">Score: ${r.score}/100</div>`;
+
+            if (r.issues.length > 0) {
+                html += `<div class="grammar-issues">
+                    <strong>Issues:</strong>
+                    <ul>${r.issues.map(i => `<li>${i}</li>`).join('')}</ul>
+                </div>`;
+            }
+
+            if (r.suggestions.length > 0) {
+                html += `<div class="grammar-suggestions">
+                    <strong>Suggestions:</strong>
+                    <ul>${r.suggestions.map(s => `<li>${s}</li>`).join('')}</ul>
+                </div>`;
+            }
+
+            if (r.issues.length === 0 && r.suggestions.length === 0) {
+                html += '<p>✅ No issues found!</p>';
+            }
+
+            box.innerHTML = html;
+            box.className = 'result-box success';
+        }
+    }
+
+    function showUpgradeModal() {
+        document.getElementById('upgradeModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('upgradeModal').classList.add('hidden');
+    }
+</script>
+{% endblock %}
